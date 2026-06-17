@@ -22,14 +22,24 @@ import {
   Search,
   MessageSquare,
   HelpingHand,
-  Brain
+  Brain,
+  BarChart3, 
+  TrendingDown, 
+  AlertTriangle,
+  CheckCircle2,
+  ArrowRight
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { AnalysisResult, ObjectionResult, GenerationResult } from "./types";
+import { QualificationResult, ContextualGenerationResult } from "./types";
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<"analisar" | "objecao" | "gerar" | "referencia">("analisar");
+ 
+  const [activeTab, setActiveTab] = useState<"analisar" | "objecao" | "gerar" | "referencia" | "qualificar">("analisar");
 
+
+
+  
   // State: Tab 1 (Analisar)
   const [analisarMsg, setAnalisarMsg] = useState("");
   const [analisarSegmento, setAnalisarSegmento] = useState("");
@@ -55,6 +65,29 @@ export default function App() {
   const [genLoading, setGenLoading] = useState(false);
   const [genError, setGenError] = useState<string | null>(null);
   const [genResult, setGenResult] = useState<GenerationResult | null>(null);
+
+
+  // State: Tab 5 (Qualificar)
+  const [qualData, setQualData] = useState({
+    nomeEmpresa: '',
+    segmento: '',
+    faturamentoAnual: '',
+    funcionarios: '',
+    cidade: '',
+    temSite: false,
+    siteModerno: false,
+    noGoogleMaps: false,
+    pageSpeed: 'sem_site',
+    investeAds: false,
+    destinoQuebrado: false,
+    reviews: '',
+    buscasMensais: '',
+    ticketMedio: '',
+    taxaClique: '3'
+  });
+  const [qualLoading, setQualLoading] = useState(false);
+  const [qualError, setQualError] = useState<string | null>(null);
+  const [qualResult, setQualResult] = useState<QualificationResult | null>(null);
 
   // Clipboard copies
   const [copiedText, setCopiedText] = useState<string | null>(null);
@@ -314,6 +347,17 @@ export default function App() {
             <BookOpen className="h-4 w-4" />
             Métodos & Referências
           </button>
+          <button
+  onClick={() => setActiveTab("qualificar")}
+  className={`flex items-center gap-2 px-5 py-3.5 border-b-2 font-medium text-sm transition-all whitespace-nowrap cursor-pointer ${
+    activeTab === "qualificar"
+      ? "border-blue-500 text-blue-400 bg-[#111114]"
+      : "border-transparent text-gray-400 hover:text-white hover:bg-[#111114]/50"
+  }`}
+>
+  <BarChart3 className="h-4 w-4" />
+  Qualificar Lead
+</button>
         </div>
 
         {/* Global Toast Notification for copied content */}
@@ -1237,6 +1281,8 @@ export default function App() {
                 </p>
               </div>
 
+
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 
                 {/* SPIN */}
@@ -1362,6 +1408,304 @@ export default function App() {
             </div>
           </div>
         )}
+        {activeTab === "qualificar" && (
+  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    {/* Form */}
+    <div className="lg:col-span-5 space-y-6">
+      <div className="bg-[#111114] rounded-xl border border-[#1F1F23] p-6 shadow-sm space-y-4">
+        <h3 className="font-semibold text-white text-md font-sans border-b border-[#1F1F23] pb-3">
+          Qualificação Revenue Architect
+        </h3>
+        
+        <div className="space-y-3">
+          <input 
+            placeholder="Nome da Empresa" 
+            className="w-full h-10 text-sm text-white bg-[#1C1C21] border border-[#2D2D35] rounded-lg px-3"
+            value={qualData.nomeEmpresa}
+            onChange={e => setQualData({...qualData, nomeEmpresa: e.target.value})}
+          />
+          
+          <select
+            value={qualData.segmento}
+            onChange={e => setQualData({...qualData, segmento: e.target.value})}
+            className="w-full h-10 text-sm text-white bg-[#1C1C21] border border-[#2D2D35] rounded-lg px-2.5"
+          >
+            <option value="">Selecione o Segmento...</option>
+            <option value="Clínica Médica / Odonto">Clínica Médica / Odonto</option>
+            <option value="Restaurante Local">Restaurante Local</option>
+            <option value="Academia">Academia</option>
+            <option value="Imobiliária / Corretores">Imobiliária / Corretores</option>
+            <option value="Pet Shop">Pet Shop</option>
+            <option value="Loja local de Roupas">Loja local / Moda</option>
+            <option value="B2B Office / Serviços">B2B Escritório</option>
+          </select>
+
+          <div className="grid grid-cols-2 gap-3">
+            <input 
+              type="number"
+              placeholder="Faturamento Anual (R$)" 
+              className="w-full h-10 text-sm text-white bg-[#1C1C21] border border-[#2D2D35] rounded-lg px-3"
+              value={qualData.faturamentoAnual}
+              onChange={e => setQualData({...qualData, faturamentoAnual: e.target.value})}
+            />
+            <input 
+              placeholder="Cidade" 
+              className="w-full h-10 text-sm text-white bg-[#1C1C21] border border-[#2D2D35] rounded-lg px-3"
+              value={qualData.cidade}
+              onChange={e => setQualData({...qualData, cidade: e.target.value})}
+            />
+          </div>
+
+          <div className="space-y-2 pt-2">
+            <label className="text-xs font-semibold text-gray-400">Sinais de Presença Digital</label>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="flex items-center gap-2 text-xs text-gray-300 bg-[#1C1C21] p-2 rounded border border-[#2D2D35] cursor-pointer">
+                <input type="checkbox" checked={qualData.temSite} onChange={e => setQualData({...qualData, temSite: e.target.checked})} />
+                Tem Site
+              </label>
+              <label className="flex items-center gap-2 text-xs text-gray-300 bg-[#1C1C21] p-2 rounded border border-[#2D2D35] cursor-pointer">
+                <input type="checkbox" checked={qualData.siteModerno} onChange={e => setQualData({...qualData, siteModerno: e.target.checked})} />
+                Site Moderno
+              </label>
+              <label className="flex items-center gap-2 text-xs text-gray-300 bg-[#1C1C21] p-2 rounded border border-[#2D2D35] cursor-pointer">
+                <input type="checkbox" checked={qualData.noGoogleMaps} onChange={e => setQualData({...qualData, noGoogleMaps: e.target.checked})} />
+                No Google Maps
+              </label>
+              <label className="flex items-center gap-2 text-xs text-gray-300 bg-[#1C1C21] p-2 rounded border border-[#2D2D35] cursor-pointer">
+                <input type="checkbox" checked={qualData.investeAds} onChange={e => setQualData({...qualData, investeAds: e.target.checked})} />
+                Investe em Ads
+              </label>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-xs font-semibold text-gray-400">Performance do Site</label>
+            <select
+              value={qualData.pageSpeed}
+              onChange={e => setQualData({...qualData, pageSpeed: e.target.value})}
+              className="w-full h-10 text-sm text-white bg-[#1C1C21] border border-[#2D2D35] rounded-lg px-2.5"
+            >
+              <option value="sem_site">Sem Site</option>
+              <option value="lento">Lento no Mobile</option>
+              <option value="medio">Médio</option>
+              <option value="rapido">Rápido</option>
+            </select>
+          </div>
+
+          <div className="space-y-2 pt-2 border-t border-[#1F1F23]">
+            <label className="text-xs font-semibold text-gray-400">Dados COI (Opcional)</label>
+            <div className="grid grid-cols-2 gap-3">
+              <input 
+                type="number"
+                placeholder="Buscas/mês no Google" 
+                className="w-full h-10 text-sm text-white bg-[#1C1C21] border border-[#2D2D35] rounded-lg px-3"
+                value={qualData.buscasMensais}
+                onChange={e => setQualData({...qualData, buscasMensais: e.target.value})}
+              />
+              <input 
+                type="number"
+                placeholder="Ticket Médio (R$)" 
+                className="w-full h-10 text-sm text-white bg-[#1C1C21] border border-[#2D2D35] rounded-lg px-3"
+                value={qualData.ticketMedio}
+                onChange={e => setQualData({...qualData, ticketMedio: e.target.value})}
+              />
+            </div>
+          </div>
+        </div>
+
+        {qualError && (
+          <div className="flex gap-2 p-3 text-xs bg-rose-950/30 border border-rose-800/50 rounded-lg text-rose-400 font-medium">
+            <AlertTriangle className="h-4 w-4 shrink-0" />
+            <span>{qualError}</span>
+          </div>
+        )}
+
+        <button
+          onClick={async () => {
+            if (!qualData.segmento) { setQualError("Selecione um segmento."); return; }
+            setQualLoading(true); setQualError(null); setQualResult(null);
+            try {
+              const res = await fetch('/api/qualificar-lead', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  nomeEmpresa: qualData.nomeEmpresa,
+                  segmento: qualData.segmento,
+                  faturamentoAnual: Number(qualData.faturamentoAnual) || 0,
+                  presencaDigital: {
+                    temSite: qualData.temSite,
+                    siteModerno: qualData.siteModerno,
+                    noGoogleMaps: qualData.noGoogleMaps,
+                    redesSociaisAtivas: false
+                  },
+                  performance: { pageSpeedMobile: qualData.pageSpeed, mobileFriendly: false },
+                  anuncios: { investeAds: qualData.investeAds, destinoQuebrado: false, temLandingPage: false },
+                  reviews: { quantidade: Number(qualData.reviews) || 0 },
+                  coi: qualData.buscasMensais && qualData.ticketMedio ? {
+                    buscasMensais: Number(qualData.buscasMensais),
+                    taxaClique: 3,
+                    ticketMedio: Number(qualData.ticketMedio)
+                  } : undefined
+                })
+              });
+              if (!res.ok) throw new Error('Erro na qualificação');
+              const data = await res.json();
+              setQualResult(data);
+            } catch (err: any) {
+              setQualError(err.message);
+            } finally {
+              setQualLoading(false);
+            }
+          }}
+          disabled={qualLoading}
+          className="w-full py-3 px-4 bg-blue-600 border border-blue-600 hover:bg-blue-500 text-white rounded-lg font-medium text-sm flex items-center justify-center gap-2 cursor-pointer transition disabled:opacity-50"
+        >
+          {qualLoading ? 'Calculando Scores...' : 'Qualificar Lead'}
+        </button>
+      </div>
+    </div>
+
+    {/* Results Dashboard */}
+    <div className="lg:col-span-7">
+      <AnimatePresence mode="wait">
+        {qualLoading ? (
+          <motion.div className="bg-[#111114] rounded-xl border border-[#1F1F23] p-12 text-center">
+            <div className="h-16 w-16 rounded-full border-4 border-[#1F1F23] border-t-blue-500 animate-spin mx-auto mb-4"></div>
+            <p className="text-sm text-gray-400">Calculando Opportunity Score, Auditory Score e COI...</p>
+          </motion.div>
+        ) : qualResult ? (
+          <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
+            
+            {/* ICP Badge */}
+            <div className={`p-4 rounded-xl border flex items-center gap-3 ${
+              qualResult.icp.excluido ? 'bg-rose-950/20 border-rose-800/40 text-rose-400' :
+              qualResult.icp.status === 'Excelente' ? 'bg-emerald-950/20 border-emerald-800/40 text-emerald-400' :
+              'bg-amber-950/20 border-amber-800/40 text-amber-400'
+            }`}>
+              {qualResult.icp.excluido ? <AlertTriangle className="h-5 w-5" /> : <CheckCircle2 className="h-5 w-5" />}
+              <div>
+                <span className="text-sm font-bold">ICP: {qualResult.icp.status}</span>
+                <p className="text-xs opacity-80">{qualResult.icp.motivo}</p>
+              </div>
+            </div>
+
+            {/* Opportunity Score Gauge */}
+            <div className="bg-[#111114] rounded-xl border border-[#1F1F23] p-5">
+              <div className="flex items-center justify-between mb-4">
+                <h4 className="text-sm font-bold text-white">Opportunity Score</h4>
+                <span className={`px-2 py-1 rounded text-xs font-bold ${
+                  qualResult.opportunityScore.tier === 'P1' ? 'bg-emerald-500/20 text-emerald-400' :
+                  qualResult.opportunityScore.tier === 'P2' ? 'bg-amber-500/20 text-amber-400' :
+                  'bg-rose-500/20 text-rose-400'
+                }`}>
+                  {qualResult.opportunityScore.tier} — {qualResult.opportunityScore.cadencia}
+                </span>
+              </div>
+              
+              <div className="relative h-4 bg-[#1C1C21] rounded-full overflow-hidden mb-2">
+                <div 
+                  className={`absolute top-0 left-0 h-full rounded-full transition-all duration-1000 ${
+                    qualResult.opportunityScore.total >= 75 ? 'bg-emerald-500' :
+                    qualResult.opportunityScore.total >= 50 ? 'bg-amber-500' : 'bg-rose-500'
+                  }`}
+                  style={{ width: `${qualResult.opportunityScore.total}%` }}
+                />
+              </div>
+              <div className="flex justify-between text-xs text-gray-500 font-mono">
+                <span>0</span>
+                <span className="text-white font-bold">{qualResult.opportunityScore.total}/100</span>
+                <span>100</span>
+              </div>
+              
+              {/* Breakdown */}
+              <div className="grid grid-cols-2 gap-2 mt-4">
+                {Object.entries(qualResult.opportunityScore.breakdown).map(([key, val]) => (
+                  <div key={key} className="bg-[#1C1C21] p-2 rounded border border-[#2D2D35]">
+                    <span className="text-[10px] uppercase text-gray-500">{key}</span>
+                    <div className="text-sm font-mono text-white">{val} pts</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* COI Card */}
+            {qualResult.coi && (
+              <div className="bg-[#111114] rounded-xl border border-[#1F1F23] p-5">
+                <div className="flex items-center gap-2 mb-2 text-rose-400">
+                  <TrendingDown className="h-5 w-5" />
+                  <h4 className="text-sm font-bold">Custo da Inação (COI)</h4>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <span className="text-xs text-gray-500">Perda Estimada/Mês</span>
+                    <p className="text-lg font-mono text-white">R$ {qualResult.coi.perdaMensal.toLocaleString('pt-BR')}</p>
+                  </div>
+                  <div>
+                    <span className="text-xs text-gray-500">Perda Estimada/Ano</span>
+                    <p className="text-lg font-mono text-rose-400">R$ {qualResult.coi.perdaAnual.toLocaleString('pt-BR')}</p>
+                  </div>
+                </div>
+                <p className="text-xs text-gray-500 mt-2">{qualResult.coi.premissas}</p>
+              </div>
+            )}
+
+            {/* Next Step */}
+            <div className="bg-blue-950/20 rounded-xl border border-blue-900/40 p-5">
+              <h4 className="text-sm font-bold text-blue-400 mb-2">Próximo Passo Recomendado</h4>
+              <div className="flex items-start gap-3">
+                <div className="bg-blue-500/20 p-2 rounded-lg">
+                  <ArrowRight className="h-4 w-4 text-blue-400" />
+                </div>
+                <div>
+                  <p className="text-sm text-white font-medium">{qualResult.proximoPasso.acao}</p>
+                  <div className="flex gap-2 mt-1">
+                    <span className="text-[10px] bg-[#1C1C21] px-2 py-1 rounded text-gray-300 border border-[#2D2D35]">
+                      Canal: {qualResult.proximoPasso.canal}
+                    </span>
+                    <span className="text-[10px] bg-[#1C1C21] px-2 py-1 rounded text-gray-300 border border-[#2D2D35]">
+                      {qualResult.proximoPasso.etapaCadencia}
+                    </span>
+                  </div>
+                  <p className="text-xs text-gray-400 mt-2">{qualResult.proximoPasso.justificativa}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Gancho + Generate Message Button */}
+            <div className="bg-[#111114] rounded-xl border border-[#1F1F23] p-5">
+              <h4 className="text-xs font-bold text-gray-400 uppercase mb-2">Gancho Sugerido</h4>
+              <p className="text-sm text-gray-300 italic mb-4">"{qualResult.ganchoSugerido}"</p>
+              
+              <button
+                onClick={() => {
+                  setGenSegmento(qualData.segmento);
+                  setGenTipo('Primeiro contato frio (cold outreach)');
+                  setGenCanal(qualResult.proximoPasso.canal === 'Nenhum' ? 'WhatsApp' : qualResult.proximoPasso.canal);
+                  setGenTom('Consultivo (Curiosidade, sem pressão)');
+                  setGenContexto(`Lead qualificado: OS ${qualResult.opportunityScore.total}, COI R$${qualResult.coi?.perdaMensal}/mês. Gancho: ${qualResult.ganchoSugerido}`);
+                  setActiveTab('gerar');
+                }}
+                className="w-full py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-sm font-medium flex items-center justify-center gap-2 transition"
+              >
+                <Sparkles className="h-4 w-4" />
+                Gerar Mensagem Contextual para este Lead
+              </button>
+            </div>
+
+          </motion.div>
+        ) : (
+          <div className="bg-[#111114] rounded-xl border border-dashed border-[#2D2D35] p-12 text-center text-gray-400">
+            <BarChart3 className="h-12 w-12 mx-auto mb-4 text-gray-600" />
+            <h4 className="font-semibold text-white text-sm">Qualificação Determinística</h4>
+            <p className="text-xs text-gray-500 max-w-sm mx-auto mt-2">
+              Preencha os dados do lead para calcular o Opportunity Score, Auditory Score e COI. Receba o próximo passo exato e um gancho personalizado.
+            </p>
+          </div>
+        )}
+      </AnimatePresence>
+    </div>
+  </div>
+)}
 
       </main>
 
